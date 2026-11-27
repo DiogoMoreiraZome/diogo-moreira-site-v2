@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todos os imóveis | Diogo Moreira</title>
+<meta name="description" content="Explore oportunidades imobiliárias com Diogo Moreira, consultor imobiliário da Zome de Famalicão.">
+
+<style>
+:root {
+  --red:#c81045;
+  --dark:#171719;
+  --cream:#f7f5f2;
+  --grey:#777;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {font-family:Arial,Helvetica,sans-serif;color:var(--dark);background:#fff}
+a {color:inherit;text-decoration:none}
+button,input,select {font:inherit}
+
+header {
+  min-height:82px;padding:0 7%;display:flex;align-items:center;
+  justify-content:space-between;background:white;border-bottom:1px solid #eee;
+  position:sticky;top:0;z-index:10
+}
+.logo {font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span,footer span {color:var(--red)}
+.logo small {display:block;font-size:9px;letter-spacing:3px;font-weight:500;color:#777;margin-top:4px}
+nav {display:flex;align-items:center;gap:25px}
+nav a {font-size:13px;font-weight:bold}
+nav a:hover {color:var(--red)}
+.nav-contact {background:var(--red);color:white;padding:13px 18px;border-radius:4px}
+
+.hero {
+  background:var(--dark);color:white;padding:75px 7% 65px;
+}
+.hero-inner {max-width:1200px;margin:auto}
+.kicker {color:#ed527d;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:bold;margin-bottom:15px}
+.hero h1 {font-size:clamp(36px,5vw,58px);margin-bottom:17px}
+.hero p {color:#ccc;line-height:1.7;max-width:620px}
+
+main {padding:55px 7% 90px}
+.content {max-width:1200px;margin:auto}
+.filters {
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;
+  gap:12px;background:var(--cream);padding:20px;border-radius:7px;
+  margin-bottom:30px
+}
+.filters input,.filters select {
+  min-width:0;width:100%;padding:14px;border:1px solid #ddd;
+  border-radius:4px;background:white;outline-color:var(--red)
+}
+.filters button {
+  background:var(--red);color:white;border:0;border-radius:4px;
+  padding:0 20px;font-weight:bold
+}
+.catalogue-top {
+  display:flex;justify-content:space-between;align-items:center;
+  margin:25px 0
+}
+.catalogue-top p {color:var(--grey);font-size:13px}
+.property-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:23px}
+.property-card {
+  border:1px solid #eee;border-radius:7px;overflow:hidden;
+  background:white;transition:.2s;cursor:pointer
+}
+.property-card:hover {transform:translateY(-5px);box-shadow:0 15px 35px #00000012}
+.property-image {height:230px;background:#e8e5e2 center/cover;position:relative}
+.property-tag {
+  position:absolute;top:15px;left:15px;background:var(--red);
+  color:white;padding:8px 11px;font-size:10px;font-weight:bold;
+  text-transform:uppercase;letter-spacing:1px
+}
+.property-info {padding:22px}
+.property-location {font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--grey)}
+.property-info h2 {font-size:19px;margin:10px 0}
+.property-info p {color:var(--grey);font-size:13px;line-height:1.6}
+.property-price {color:var(--red);font-size:20px;font-weight:bold;margin:17px 0}
+.interest-btn {
+  display:block;text-align:center;background:var(--dark);color:white;
+  padding:13px;border-radius:4px;font-size:12px;font-weight:bold;
+  transition:.2s
+}
+.interest-btn:hover {background:var(--red)}
+.message {color:var(--grey);line-height:1.7;padding:15px 0}
+.pagination {
+  display:flex;justify-content:center;align-items:center;gap:15px;margin-top:40px
+}
+.pagination button {
+  border:0;background:var(--red);color:white;padding:13px 20px;
+  border-radius:4px;font-weight:bold
+}
+.pagination button:disabled {background:#ccc;cursor:not-allowed}
+.pagination span {font-size:13px;color:var(--grey)}
+footer {background:#111;color:#aaa;text-align:center;padding:35px 7%;font-size:12px;line-height:2}
+footer strong {color:white;font-size:15px}
+
+@media(max-width:950px) {
+  .filters {grid-template-columns:repeat(2,1fr)}
+  .property-grid {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px) {
+  header {padding:18px 5%;flex-direction:column;gap:17px}
+  nav {gap:13px;flex-wrap:wrap;justify-content:center}
+  nav a {font-size:11px}
+  .nav-contact {padding:9px 12px}
+  .hero {padding:55px 6%}
+  main {padding:35px 6% 65px}
+  .filters {grid-template-columns:1fr}
+  .filters button {padding:14px}
+  .catalogue-top {display:block}
+  .catalogue-top p {margin-top:8px}
+  .property-grid {grid-template-columns:1fr}
+  .property-image {height:230px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <a class="logo" href="index.html">DIOGO <span>MOREIRA.</span><small>CONSULTOR IMOBILIÁRIO</small></a>
+  <nav>
+    <a href="index.html">Início</a>
+    <a href="#catalogo">Todos os imóveis</a>
+    <a href="index.html#sobre">Sobre mim</a>
+    <a href="index.html#contactos">Contactos</a>
+    <a class="nav-contact" href="https://wa.me/351915858721">Falar comigo</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="kicker">O catálogo imobiliário</div>
+    <h1>Encontre o próximo capítulo.</h1>
+    <p>Explore oportunidades imobiliárias da rede Zome. Se encontrar algo que lhe interesse, fale diretamente comigo.</p>
+  </div>
+</section>
+
+<main id="catalogo">
+<div class="content">
+  <div class="filters">
+    <input id="f-localizacao" type="text" placeholder="Localização (ex.: Famalicão)">
+    <select id="f-tipo">
+      <option value="">Todos os tipos</option>
+      <option value="Apartamento">Apartamento</option>
+      <option value="Moradia">Moradia</option>
+      <option value="Terreno">Terreno</option>
+      <option value="Loja">Loja</option>
+    </select>
+    <select id="f-tipologia">
+      <option value="">Todas as tipologias</option>
+      <option value="T0">T0</option>
+      <option value="T1">T1</option>
+      <option value="T2">T2</option>
+      <option value="T3">T3</option>
+      <option value="T4">T4</option>
+      <option value="T5">T5 ou superior</option>
+    </select>
+    <select id="f-ordem">
+      <option value="recentes">Mais recentes</option>
+      <option value="menor">Menor preço</option>
+      <option value="maior">Maior preço</option>
+    </select>
+    <button onclick="aplicarFiltros()">PESQUISAR</button>
+  </div>
+
+  <div class="catalogue-top">
+    <h2>Todos os imóveis</h2>
+    <p id="estado-catalogo">A carregar imóveis...</p>
+  </div>
+
+  <div class="property-grid" id="lista-imoveis"></div>
+
+  <div class="pagination">
+    <button id="anterior" onclick="mudarPagina(-1)" disabled>ANTERIOR</button>
+    <span id="pagina-atual">Página 1</span>
+    <button id="seguinte" onclick="mudarPagina(1)" disabled>SEGUINTE</button>
+  </div>
+</div>
+</main>
+
+<footer>
+  <strong>DIOGO <span>MOREIRA.</span></strong><br>
+  Consultor Imobiliário · Zome Famalicão<br>
+  915 858 721 · dmoreira@zome.pt<br>
+  AMI 17432 · © 2026
+</footer>
+
+<script>
+const API_IMOVEIS = "https://diogo-moreira-api.guguinhamoreira2006.workers.dev/";
+const WHATSAPP = "351915858721";
+
+let pagina = 0;
+const limite = 20;
+let imoveisPagina = [];
+let aCarregar = false;
+
+function criarElemento(tag, classe, texto) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
+
+function urlSegura(valor, dominio) {
+  try {
+    const url = new URL(valor);
+    return url.protocol === "https:" && url.hostname === dominio ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function contactarDiogo(imovel) {
+  const referencia = imovel.referencia || "Não indicada";
+  const titulo = [imovel.tipo, imovel.tipologia].filter(Boolean).join(" ");
+  const localizacao = [imovel.localidade, imovel.concelho, imovel.distrito]
+    .filter(Boolean).join(", ");
+  const mensagem = "Olá, Diogo! Tenho interesse neste imóvel." +
+    "\nReferência: " + referencia +
+    "\nImóvel: " + titulo +
+    "\nLocalização: " + localizacao +
+    "\nPodes dar-me mais informações?";
+
+  window.open(
+    "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensagem),
+    "_blank"
+  );
+}
+
+function criarCartao(imovel) {
+  const cartao = criarElemento("article", "property-card");
+  cartao.addEventListener("click", () => contactarDiogo(imovel));
+
+  const imagem = criarElemento("div", "property-image");
+  const foto = Array.isArray(imovel.fotografias) ? imovel.fotografias[0] : "";
+  const fotoSegura = urlSegura(foto, "images.zome.pt");
+
+  if (fotoSegura) imagem.style.backgroundImage = `url("${fotoSegura}")`;
+
+  imagem.appendChild(criarElemento("span", "property-tag", imovel.tipo || "Imóvel"));
+  cartao.appendChild(imagem);
+
+  const info = criarElemento("div", "property-info");
+  const localizacao = [imovel.localidade, imovel.concelho, imovel.distrito]
+    .filter(Boolean).join(", ");
+
+  info.appendChild(criarElemento("div", "property-location", localizacao || "Portugal"));
+
+  const titulo = [imovel.tipo, imovel.tipologia].filter(Boolean).join(" ");
+  info.appendChild(criarElemento("h2", "", titulo || "Imóvel"));
+
+  info.appendChild(criarElemento("p", "", "Referência: " + (imovel.referencia || "Não disponível")));
+
+  const preco = imovel.preco == null
+    ? "Preço sob consulta"
+    : new Intl.NumberFormat("pt-PT", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0
+      }).format(imovel.preco);
+
+  info.appendChild(criarElemento("div", "property-price", preco));
+
+  const botao = criarElemento("div", "interest-btn", "TENHO INTERESSE · FALAR COM O DIOGO");
+  info.appendChild(botao);
+
+  cartao.appendChild(info);
+  return cartao;
+}
+
+function atualizarBotoes(temMais) {
+  document.getElementById("anterior").disabled = pagina === 0;
+  document.getElementById("seguinte").disabled = !temMais;
+  document.getElementById("pagina-atual").textContent = "Página " + (pagina + 1);
+}
+
+async function carregarImoveis() {
+  if (aCarregar) return;
+  aCarregar = true;
+
+  const estado = document.getElementById("estado-catalogo");
+  const lista = document.getElementById("lista-imoveis");
+  estado.textContent = "A carregar imóveis...";
+  lista.replaceChildren();
+
+  try {
+    const url = new URL(API_IMOVEIS);
+    url.searchParams.set("limite", limite);
+    url.searchParams.set("offset", pagina * limite);
+
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error("Erro no catálogo");
+
+    const dados = await resposta.json();
+    if (!Array.isArray(dados.imoveis)) throw new Error("Resposta inválida");
+
+    imoveisPagina = dados.imoveis;
+    const filtrados = filtrarImoveis(imoveisPagina);
+
+    filtrados.forEach(imovel => lista.appendChild(criarCartao(imovel)));
+
+    estado.textContent = filtrados.length
+      ? filtrados.length + " imóveis nesta página"
+      : "Não foram encontrados imóveis com estes critérios nesta página.";
+
+    atualizarBotoes(dados.tem_mais === true);
+
+  } catch (erro) {
+    console.error(erro);
+    estado.textContent = "Não foi possível carregar os imóveis. Tente novamente mais tarde.";
+  } finally {
+    aCarregar = false;
+  }
+}
+
+function filtrarImoveis(imoveis) {
+  const local = document.getElementById("f-localizacao").value.trim().toLowerCase();
+  const tipo = document.getElementById("f-tipo").value.toLowerCase();
+  const tipologia = document.getElementById("f-tipologia").value.toLowerCase();
+  const ordem = document.getElementById("f-ordem").value;
+
+  let resultado = imoveis.filter(imovel => {
+    const textoLocal = [
+      imovel.localidade, imovel.concelho, imovel.distrito
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const correspondeLocal = !local || textoLocal.includes(local);
+    const correspondeTipo = !tipo || (imovel.tipo || "").toLowerCase().includes(tipo);
+    const correspondeTipologia = !tipologia ||
+      (imovel.tipologia || "").toLowerCase() === tipologia;
+
+    return correspondeLocal && correspondeTipo && correspondeTipologia;
+  });
+
+  if (ordem === "menor") {
+    resultado.sort((a,b) => (a.preco ?? Infinity) - (b.preco ?? Infinity));
+  } else if (ordem === "maior") {
+    resultado.sort((a,b) => (b.preco ?? -Infinity) - (a.preco ?? -Infinity));
+  }
+
+  return resultado;
+}
+
+function aplicarFiltros() {
+  const lista = document.getElementById("lista-imoveis");
+  lista.replaceChildren();
+
+  const filtrados = filtrarImoveis(imoveisPagina);
+  filtrados.forEach(imovel => lista.appendChild(criarCartao(imovel)));
+
+  document.getElementById("estado-catalogo").textContent =
+    filtrados.length + " imóveis encontrados nesta página";
+}
+
+function mudarPagina(direcao) {
+  pagina = Math.max(0, pagina + direcao);
+  carregarImoveis();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.addEventListener("DOMContentLoaded", carregarImoveis);
+</script>
+</body>
+</html>
