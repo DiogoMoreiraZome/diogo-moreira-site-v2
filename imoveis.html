@@ -348,7 +348,9 @@ async function carregarMais() {
     const recebidos = dados.imoveis.length;
 
     totalCarregados += recebidos;
-    offset += LIMITE;
+    offset = Number.isInteger(dados.proximo_offset)
+  ? dados.proximo_offset
+  : offset + LIMITE;
 
     atualizarEstado();
 
