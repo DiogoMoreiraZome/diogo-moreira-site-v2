@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Todos os imóveis | Diogo Moreira</title>
-<meta name="description" content="Explore oportunidades imobiliárias com Diogo Moreira, consultor imobiliário da Zome de Famalicão.">
+<meta name="description" content="Explore os imóveis disponíveis na rede Zome com Diogo Moreira, consultor imobiliário.">
 
 <style>
 :root {
@@ -17,7 +17,7 @@
 * {box-sizing:border-box;margin:0;padding:0}
 body {font-family:Arial,Helvetica,sans-serif;color:var(--dark);background:#fff}
 a {color:inherit;text-decoration:none}
-button,input,select {font:inherit}
+button {font:inherit;cursor:pointer}
 
 header {
   min-height:82px;padding:0 7%;display:flex;align-items:center;
@@ -32,9 +32,7 @@ nav a {font-size:13px;font-weight:bold}
 nav a:hover {color:var(--red)}
 .nav-contact {background:var(--red);color:white;padding:13px 18px;border-radius:4px}
 
-.hero {
-  background:var(--dark);color:white;padding:75px 7% 65px;
-}
+.hero {background:var(--dark);color:white;padding:75px 7% 65px}
 .hero-inner {max-width:1200px;margin:auto}
 .kicker {color:#ed527d;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:bold;margin-bottom:15px}
 .hero h1 {font-size:clamp(36px,5vw,58px);margin-bottom:17px}
@@ -42,24 +40,12 @@ nav a:hover {color:var(--red)}
 
 main {padding:55px 7% 90px}
 .content {max-width:1200px;margin:auto}
-.filters {
-  display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;
-  gap:12px;background:var(--cream);padding:20px;border-radius:7px;
-  margin-bottom:30px
-}
-.filters input,.filters select {
-  min-width:0;width:100%;padding:14px;border:1px solid #ddd;
-  border-radius:4px;background:white;outline-color:var(--red)
-}
-.filters button {
-  background:var(--red);color:white;border:0;border-radius:4px;
-  padding:0 20px;font-weight:bold
-}
 .catalogue-top {
   display:flex;justify-content:space-between;align-items:center;
-  margin:25px 0
+  margin:0 0 30px
 }
 .catalogue-top p {color:var(--grey);font-size:13px}
+
 .property-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:23px}
 .property-card {
   border:1px solid #eee;border-radius:7px;overflow:hidden;
@@ -83,9 +69,11 @@ main {padding:55px 7% 90px}
   transition:.2s
 }
 .interest-btn:hover {background:var(--red)}
-.message {color:var(--grey);line-height:1.7;padding:15px 0}
+
+.message {color:var(--grey);line-height:1.7;padding:20px 0;text-align:center}
 .pagination {
-  display:flex;justify-content:center;align-items:center;gap:15px;margin-top:40px
+  display:flex;justify-content:center;align-items:center;
+  gap:15px;margin-top:40px
 }
 .pagination button {
   border:0;background:var(--red);color:white;padding:13px 20px;
@@ -93,11 +81,11 @@ main {padding:55px 7% 90px}
 }
 .pagination button:disabled {background:#ccc;cursor:not-allowed}
 .pagination span {font-size:13px;color:var(--grey)}
+
 footer {background:#111;color:#aaa;text-align:center;padding:35px 7%;font-size:12px;line-height:2}
 footer strong {color:white;font-size:15px}
 
 @media(max-width:950px) {
-  .filters {grid-template-columns:repeat(2,1fr)}
   .property-grid {grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:650px) {
@@ -107,8 +95,6 @@ footer strong {color:white;font-size:15px}
   .nav-contact {padding:9px 12px}
   .hero {padding:55px 6%}
   main {padding:35px 6% 65px}
-  .filters {grid-template-columns:1fr}
-  .filters button {padding:14px}
   .catalogue-top {display:block}
   .catalogue-top p {margin-top:8px}
   .property-grid {grid-template-columns:1fr}
@@ -139,31 +125,6 @@ footer strong {color:white;font-size:15px}
 
 <main id="catalogo">
 <div class="content">
-  <div class="filters">
-    <input id="f-localizacao" type="text" placeholder="Localização (ex.: Famalicão)">
-    <select id="f-tipo">
-      <option value="">Todos os tipos</option>
-      <option value="Apartamento">Apartamento</option>
-      <option value="Moradia">Moradia</option>
-      <option value="Terreno">Terreno</option>
-      <option value="Loja">Loja</option>
-    </select>
-    <select id="f-tipologia">
-      <option value="">Todas as tipologias</option>
-      <option value="T0">T0</option>
-      <option value="T1">T1</option>
-      <option value="T2">T2</option>
-      <option value="T3">T3</option>
-      <option value="T4">T4</option>
-      <option value="T5">T5 ou superior</option>
-    </select>
-    <select id="f-ordem">
-      <option value="recentes">Mais recentes</option>
-      <option value="menor">Menor preço</option>
-      <option value="maior">Maior preço</option>
-    </select>
-    <button onclick="aplicarFiltros()">PESQUISAR</button>
-  </div>
 
   <div class="catalogue-top">
     <h2>Todos os imóveis</h2>
@@ -172,11 +133,14 @@ footer strong {color:white;font-size:15px}
 
   <div class="property-grid" id="lista-imoveis"></div>
 
+  <div id="mensagem" class="message"></div>
+
   <div class="pagination">
-    <button id="anterior" onclick="mudarPagina(-1)" disabled>ANTERIOR</button>
-    <span id="pagina-atual">Página 1</span>
-    <button id="seguinte" onclick="mudarPagina(1)" disabled>SEGUINTE</button>
+    <button id="ver-mais" onclick="carregarMais()" disabled>
+      VER MAIS IMÓVEIS
+    </button>
   </div>
+
 </div>
 </main>
 
@@ -188,25 +152,38 @@ footer strong {color:white;font-size:15px}
 </footer>
 
 <script>
-const API_IMOVEIS = "https://diogo-moreira-api.guguinhamoreira2006.workers.dev/";
-const WHATSAPP = "351915858721";
+const API_IMOVEIS =
+  "https://diogo-moreira-api.guguinhamoreira2006.workers.dev/";
 
-let pagina = 0;
-const limite = 20;
-let imoveisPagina = [];
+const WHATSAPP = "351915858721";
+const LIMITE = 20;
+
+let offset = 0;
 let aCarregar = false;
+let terminou = false;
+let totalCarregados = 0;
 
 function criarElemento(tag, classe, texto) {
   const el = document.createElement(tag);
+
   if (classe) el.className = classe;
   if (texto !== undefined) el.textContent = texto;
+
   return el;
 }
 
-function urlSegura(valor, dominio) {
+function urlSegura(valor) {
   try {
     const url = new URL(valor);
-    return url.protocol === "https:" && url.hostname === dominio ? url.href : "";
+
+    if (
+      url.protocol === "https:" &&
+      url.hostname === "images.zome.pt"
+    ) {
+      return url.href;
+    }
+
+    return "";
   } catch {
     return "";
   }
@@ -214,44 +191,93 @@ function urlSegura(valor, dominio) {
 
 function contactarDiogo(imovel) {
   const referencia = imovel.referencia || "Não indicada";
-  const titulo = [imovel.tipo, imovel.tipologia].filter(Boolean).join(" ");
-  const localizacao = [imovel.localidade, imovel.concelho, imovel.distrito]
-    .filter(Boolean).join(", ");
-  const mensagem = "Olá, Diogo! Tenho interesse neste imóvel." +
+
+  const titulo = [
+    imovel.tipo,
+    imovel.tipologia
+  ].filter(Boolean).join(" ");
+
+  const localizacao = [
+    imovel.localidade,
+    imovel.concelho,
+    imovel.distrito
+  ].filter(Boolean).join(", ");
+
+  const mensagem =
+    "Olá, Diogo! Tenho interesse neste imóvel." +
     "\nReferência: " + referencia +
     "\nImóvel: " + titulo +
     "\nLocalização: " + localizacao +
     "\nPodes dar-me mais informações?";
 
   window.open(
-    "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensagem),
+    "https://wa.me/" + WHATSAPP +
+    "?text=" + encodeURIComponent(mensagem),
     "_blank"
   );
 }
 
 function criarCartao(imovel) {
   const cartao = criarElemento("article", "property-card");
-  cartao.addEventListener("click", () => contactarDiogo(imovel));
+
+  cartao.addEventListener("click", () => {
+    contactarDiogo(imovel);
+  });
 
   const imagem = criarElemento("div", "property-image");
-  const foto = Array.isArray(imovel.fotografias) ? imovel.fotografias[0] : "";
-  const fotoSegura = urlSegura(foto, "images.zome.pt");
 
-  if (fotoSegura) imagem.style.backgroundImage = `url("${fotoSegura}")`;
+  const foto = Array.isArray(imovel.fotografias)
+    ? imovel.fotografias[0]
+    : "";
 
-  imagem.appendChild(criarElemento("span", "property-tag", imovel.tipo || "Imóvel"));
+  const fotoSegura = urlSegura(foto);
+
+  if (fotoSegura) {
+    imagem.style.backgroundImage = `url("${fotoSegura}")`;
+  }
+
+  imagem.appendChild(
+    criarElemento(
+      "span",
+      "property-tag",
+      imovel.tipo || "Imóvel"
+    )
+  );
+
   cartao.appendChild(imagem);
 
   const info = criarElemento("div", "property-info");
-  const localizacao = [imovel.localidade, imovel.concelho, imovel.distrito]
-    .filter(Boolean).join(", ");
 
-  info.appendChild(criarElemento("div", "property-location", localizacao || "Portugal"));
+  const localizacao = [
+    imovel.localidade,
+    imovel.concelho,
+    imovel.distrito
+  ].filter(Boolean).join(", ");
 
-  const titulo = [imovel.tipo, imovel.tipologia].filter(Boolean).join(" ");
-  info.appendChild(criarElemento("h2", "", titulo || "Imóvel"));
+  info.appendChild(
+    criarElemento(
+      "div",
+      "property-location",
+      localizacao || "Portugal"
+    )
+  );
 
-  info.appendChild(criarElemento("p", "", "Referência: " + (imovel.referencia || "Não disponível")));
+  const titulo = [
+    imovel.tipo,
+    imovel.tipologia
+  ].filter(Boolean).join(" ");
+
+  info.appendChild(
+    criarElemento("h2", "", titulo || "Imóvel")
+  );
+
+  info.appendChild(
+    criarElemento(
+      "p",
+      "",
+      "Referência: " + (imovel.referencia || "Não disponível")
+    )
+  );
 
   const preco = imovel.preco == null
     ? "Preço sob consulta"
@@ -261,106 +287,100 @@ function criarCartao(imovel) {
         maximumFractionDigits: 0
       }).format(imovel.preco);
 
-  info.appendChild(criarElemento("div", "property-price", preco));
+  info.appendChild(
+    criarElemento("div", "property-price", preco)
+  );
 
-  const botao = criarElemento("div", "interest-btn", "TENHO INTERESSE · FALAR COM O DIOGO");
-  info.appendChild(botao);
+  info.appendChild(
+    criarElemento(
+      "div",
+      "interest-btn",
+      "TENHO INTERESSE · FALAR COM O DIOGO"
+    )
+  );
 
   cartao.appendChild(info);
+
   return cartao;
 }
 
-function atualizarBotoes(temMais) {
-  document.getElementById("anterior").disabled = pagina === 0;
-  document.getElementById("seguinte").disabled = !temMais;
-  document.getElementById("pagina-atual").textContent = "Página " + (pagina + 1);
+function atualizarEstado() {
+  document.getElementById("estado-catalogo").textContent =
+    totalCarregados + " imóveis carregados";
 }
 
-async function carregarImoveis() {
-  if (aCarregar) return;
+async function carregarMais() {
+  if (aCarregar || terminou) return;
+
   aCarregar = true;
 
-  const estado = document.getElementById("estado-catalogo");
-  const lista = document.getElementById("lista-imoveis");
-  estado.textContent = "A carregar imóveis...";
-  lista.replaceChildren();
+  const botao = document.getElementById("ver-mais");
+  const mensagem = document.getElementById("mensagem");
+
+  botao.disabled = true;
+  botao.textContent = "A CARREGAR...";
+  mensagem.textContent = "";
 
   try {
     const url = new URL(API_IMOVEIS);
-    url.searchParams.set("limite", limite);
-    url.searchParams.set("offset", pagina * limite);
+
+    url.searchParams.set("limite", LIMITE);
+    url.searchParams.set("offset", offset);
 
     const resposta = await fetch(url);
-    if (!resposta.ok) throw new Error("Erro no catálogo");
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao consultar o catálogo");
+    }
 
     const dados = await resposta.json();
-    if (!Array.isArray(dados.imoveis)) throw new Error("Resposta inválida");
 
-    imoveisPagina = dados.imoveis;
-    const filtrados = filtrarImoveis(imoveisPagina);
+    if (!Array.isArray(dados.imoveis)) {
+      throw new Error("Resposta inválida");
+    }
 
-    filtrados.forEach(imovel => lista.appendChild(criarCartao(imovel)));
+    const lista = document.getElementById("lista-imoveis");
 
-    estado.textContent = filtrados.length
-      ? filtrados.length + " imóveis nesta página"
-      : "Não foram encontrados imóveis com estes critérios nesta página.";
+    dados.imoveis.forEach(imovel => {
+      lista.appendChild(criarCartao(imovel));
+    });
 
-    atualizarBotoes(dados.tem_mais === true);
+    const recebidos = dados.imoveis.length;
+
+    totalCarregados += recebidos;
+    offset += LIMITE;
+
+    atualizarEstado();
+
+    terminou = dados.tem_mais !== true;
+
+    if (terminou) {
+      botao.style.display = "none";
+
+      mensagem.textContent =
+        totalCarregados > 0
+          ? "Chegou ao fim dos imóveis disponíveis."
+          : "Não existem imóveis disponíveis neste momento.";
+    } else {
+      botao.disabled = false;
+      botao.textContent = "VER MAIS IMÓVEIS";
+    }
 
   } catch (erro) {
     console.error(erro);
-    estado.textContent = "Não foi possível carregar os imóveis. Tente novamente mais tarde.";
+
+    mensagem.textContent =
+      "Não foi possível carregar mais imóveis. Tente novamente.";
+
+    botao.disabled = false;
+    botao.textContent = "TENTAR NOVAMENTE";
+
   } finally {
     aCarregar = false;
   }
 }
 
-function filtrarImoveis(imoveis) {
-  const local = document.getElementById("f-localizacao").value.trim().toLowerCase();
-  const tipo = document.getElementById("f-tipo").value.toLowerCase();
-  const tipologia = document.getElementById("f-tipologia").value.toLowerCase();
-  const ordem = document.getElementById("f-ordem").value;
-
-  let resultado = imoveis.filter(imovel => {
-    const textoLocal = [
-      imovel.localidade, imovel.concelho, imovel.distrito
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    const correspondeLocal = !local || textoLocal.includes(local);
-    const correspondeTipo = !tipo || (imovel.tipo || "").toLowerCase().includes(tipo);
-    const correspondeTipologia = !tipologia ||
-      (imovel.tipologia || "").toLowerCase() === tipologia;
-
-    return correspondeLocal && correspondeTipo && correspondeTipologia;
-  });
-
-  if (ordem === "menor") {
-    resultado.sort((a,b) => (a.preco ?? Infinity) - (b.preco ?? Infinity));
-  } else if (ordem === "maior") {
-    resultado.sort((a,b) => (b.preco ?? -Infinity) - (a.preco ?? -Infinity));
-  }
-
-  return resultado;
-}
-
-function aplicarFiltros() {
-  const lista = document.getElementById("lista-imoveis");
-  lista.replaceChildren();
-
-  const filtrados = filtrarImoveis(imoveisPagina);
-  filtrados.forEach(imovel => lista.appendChild(criarCartao(imovel)));
-
-  document.getElementById("estado-catalogo").textContent =
-    filtrados.length + " imóveis encontrados nesta página";
-}
-
-function mudarPagina(direcao) {
-  pagina = Math.max(0, pagina + direcao);
-  carregarImoveis();
-  window.scrollTo({top:0, behavior:"smooth"});
-}
-
-document.addEventListener("DOMContentLoaded", carregarImoveis);
+document.addEventListener("DOMContentLoaded", carregarMais);
 </script>
 </body>
 </html>
