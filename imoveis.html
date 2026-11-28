@@ -17,7 +17,7 @@
 * {box-sizing:border-box;margin:0;padding:0}
 body {font-family:Arial,Helvetica,sans-serif;color:var(--dark);background:#fff}
 a {color:inherit;text-decoration:none}
-button {font:inherit;cursor:pointer}
+button,select {font:inherit}
 
 header {
   min-height:82px;padding:0 7%;display:flex;align-items:center;
@@ -40,16 +40,64 @@ nav a:hover {color:var(--red)}
 
 main {padding:55px 7% 90px}
 .content {max-width:1200px;margin:auto}
+
+.filters {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  background:var(--cream);
+  padding:22px;
+  border-radius:7px;
+  margin-bottom:35px;
+}
+.filter-field {display:flex;flex-direction:column;gap:7px}
+.filter-field label {
+  font-size:11px;
+  font-weight:bold;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:#555;
+}
+.filters select {
+  width:100%;
+  min-width:0;
+  padding:13px;
+  border:1px solid #ddd;
+  border-radius:4px;
+  background:white;
+  outline-color:var(--red);
+}
+.filter-actions {
+  display:flex;
+  align-items:end;
+}
+.filter-actions button {
+  width:100%;
+  padding:13px;
+  background:var(--dark);
+  color:white;
+  border:0;
+  border-radius:4px;
+  font-weight:bold;
+}
+.filter-actions button:hover {background:var(--red)}
+
 .catalogue-top {
-  display:flex;justify-content:space-between;align-items:center;
-  margin:0 0 30px
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:0 0 25px;
 }
 .catalogue-top p {color:var(--grey);font-size:13px}
 
 .property-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:23px}
 .property-card {
-  border:1px solid #eee;border-radius:7px;overflow:hidden;
-  background:white;transition:.2s;cursor:pointer
+  border:1px solid #eee;
+  border-radius:7px;
+  overflow:hidden;
+  background:white;
+  transition:.2s;
+  cursor:pointer;
 }
 .property-card:hover {transform:translateY(-5px);box-shadow:0 15px 35px #00000012}
 .property-image {height:230px;background:#e8e5e2 center/cover;position:relative}
@@ -73,7 +121,7 @@ main {padding:55px 7% 90px}
 .message {color:var(--grey);line-height:1.7;padding:20px 0;text-align:center}
 .pagination {
   display:flex;justify-content:center;align-items:center;
-  gap:15px;margin-top:40px
+  gap:15px;margin-top:35px
 }
 .pagination button {
   border:0;background:var(--red);color:white;padding:13px 20px;
@@ -87,6 +135,7 @@ footer strong {color:white;font-size:15px}
 
 @media(max-width:950px) {
   .property-grid {grid-template-columns:repeat(2,1fr)}
+  .filters {grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:650px) {
   header {padding:18px 5%;flex-direction:column;gap:17px}
@@ -95,6 +144,7 @@ footer strong {color:white;font-size:15px}
   .nav-contact {padding:9px 12px}
   .hero {padding:55px 6%}
   main {padding:35px 6% 65px}
+  .filters {grid-template-columns:1fr}
   .catalogue-top {display:block}
   .catalogue-top p {margin-top:8px}
   .property-grid {grid-template-columns:1fr}
@@ -126,9 +176,61 @@ footer strong {color:white;font-size:15px}
 <main id="catalogo">
 <div class="content">
 
+  <div class="filters">
+
+    <div class="filter-field">
+      <label for="f-distrito">Distrito</label>
+      <select id="f-distrito" disabled>
+        <option value="">A carregar...</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="f-concelho">Concelho</label>
+      <select id="f-concelho" disabled>
+        <option value="">Todos os concelhos</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="f-localidade">Localidade</label>
+      <select id="f-localidade" disabled>
+        <option value="">Todas as localidades</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="f-tipo">Tipo de imóvel</label>
+      <select id="f-tipo" disabled>
+        <option value="">Todos os tipos</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="f-tipologia">Tipologia</label>
+      <select id="f-tipologia" disabled>
+        <option value="">Todas as tipologias</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="f-ordem">Ordenar por</label>
+      <select id="f-ordem" disabled>
+        <option value="recentes">Mais recentes</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" onclick="limparFiltros()">LIMPAR FILTROS</button>
+    </div>
+
+  </div>
+
   <div class="catalogue-top">
     <h2>Todos os imóveis</h2>
-    <p id="estado-catalogo">A carregar imóveis...</p>
+    <p id="estado-catalogo">A preparar catálogo...</p>
   </div>
 
   <div class="property-grid" id="lista-imoveis"></div>
@@ -136,9 +238,9 @@ footer strong {color:white;font-size:15px}
   <div id="mensagem" class="message"></div>
 
   <div class="pagination">
-    <button id="ver-mais" onclick="carregarMais()" disabled>
-      VER MAIS IMÓVEIS
-    </button>
+    <button id="anterior" onclick="mudarPagina(-1)" disabled>ANTERIOR</button>
+    <span id="pagina-atual">Página 1</span>
+    <button id="seguinte" onclick="mudarPagina(1)" disabled>SEGUINTE</button>
   </div>
 
 </div>
@@ -156,12 +258,15 @@ const API_IMOVEIS =
   "https://diogo-moreira-api.guguinhamoreira2006.workers.dev/";
 
 const WHATSAPP = "351915858721";
-const LIMITE = 20;
+const LIMITE_API = 50;
+const POR_PAGINA = 20;
 
+let catalogo = [];
 let offset = 0;
+let temMais = true;
 let aCarregar = false;
-let terminou = false;
-let totalCarregados = 0;
+let paginaAtual = 1;
+let catalogoPronto = false;
 
 function criarElemento(tag, classe, texto) {
   const el = document.createElement(tag);
@@ -170,6 +275,32 @@ function criarElemento(tag, classe, texto) {
   if (texto !== undefined) el.textContent = texto;
 
   return el;
+}
+
+function normalizar(valor) {
+  return String(valor || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function compararTexto(a, b) {
+  return String(a || "").localeCompare(
+    String(b || ""),
+    "pt-PT",
+    { sensitivity: "base" }
+  );
+}
+
+function valorPreco(valor) {
+  if (valor === null || valor === undefined || valor === "") {
+    return null;
+  }
+
+  const numero = Number(valor);
+
+  return Number.isFinite(numero) ? numero : null;
 }
 
 function urlSegura(valor) {
@@ -220,9 +351,7 @@ function contactarDiogo(imovel) {
 function criarCartao(imovel) {
   const cartao = criarElemento("article", "property-card");
 
-  cartao.addEventListener("click", () => {
-    contactarDiogo(imovel);
-  });
+  cartao.addEventListener("click", () => contactarDiogo(imovel));
 
   const imagem = criarElemento("div", "property-image");
 
@@ -237,11 +366,7 @@ function criarCartao(imovel) {
   }
 
   imagem.appendChild(
-    criarElemento(
-      "span",
-      "property-tag",
-      imovel.tipo || "Imóvel"
-    )
+    criarElemento("span", "property-tag", imovel.tipo || "Imóvel")
   );
 
   cartao.appendChild(imagem);
@@ -255,11 +380,7 @@ function criarCartao(imovel) {
   ].filter(Boolean).join(", ");
 
   info.appendChild(
-    criarElemento(
-      "div",
-      "property-location",
-      localizacao || "Portugal"
-    )
+    criarElemento("div", "property-location", localizacao || "Portugal")
   );
 
   const titulo = [
@@ -279,13 +400,15 @@ function criarCartao(imovel) {
     )
   );
 
-  const preco = imovel.preco == null
+  const precoNumero = valorPreco(imovel.preco);
+
+  const preco = precoNumero === null
     ? "Preço sob consulta"
     : new Intl.NumberFormat("pt-PT", {
         style: "currency",
         currency: "EUR",
         maximumFractionDigits: 0
-      }).format(imovel.preco);
+      }).format(precoNumero);
 
   info.appendChild(
     criarElemento("div", "property-price", preco)
@@ -304,85 +427,334 @@ function criarCartao(imovel) {
   return cartao;
 }
 
-function atualizarEstado() {
-  document.getElementById("estado-catalogo").textContent =
-    totalCarregados + " imóveis carregados";
+function adicionarOpcao(select, valor, texto) {
+  const opcao = document.createElement("option");
+  opcao.value = valor;
+  opcao.textContent = texto;
+  select.appendChild(opcao);
 }
 
-async function carregarMais() {
-  if (aCarregar || terminou) return;
+function preencherLista(select, valores, textoInicial) {
+  select.replaceChildren();
+  adicionarOpcao(select, "", textoInicial);
+
+  valores.forEach(valor => {
+    adicionarOpcao(select, valor, valor);
+  });
+
+  select.disabled = false;
+}
+
+function valoresUnicos(imoveis, campo) {
+  const valores = new Map();
+
+  imoveis.forEach(imovel => {
+    const valor = String(imovel[campo] || "").trim();
+
+    if (valor && !valores.has(normalizar(valor))) {
+      valores.set(normalizar(valor), valor);
+    }
+  });
+
+  return [...valores.values()].sort(compararTexto);
+}
+
+function atualizarConcelhos() {
+  const distrito = document.getElementById("f-distrito").value;
+
+  const concelhos = catalogo.filter(imovel =>
+    !distrito || normalizar(imovel.distrito) === normalizar(distrito)
+  );
+
+  const select = document.getElementById("f-concelho");
+
+  preencherLista(
+    select,
+    valoresUnicos(concelhos, "concelho"),
+    "Todos os concelhos"
+  );
+
+  atualizarLocalidades();
+}
+
+function atualizarLocalidades() {
+  const distrito = document.getElementById("f-distrito").value;
+  const concelho = document.getElementById("f-concelho").value;
+
+  const localidades = catalogo.filter(imovel =>
+    (!distrito || normalizar(imovel.distrito) === normalizar(distrito)) &&
+    (!concelho || normalizar(imovel.concelho) === normalizar(concelho))
+  );
+
+  preencherLista(
+    document.getElementById("f-localidade"),
+    valoresUnicos(localidades, "localidade"),
+    "Todas as localidades"
+  );
+}
+
+function prepararFiltros() {
+  preencherLista(
+    document.getElementById("f-distrito"),
+    valoresUnicos(catalogo, "distrito"),
+    "Todos os distritos"
+  );
+
+  preencherLista(
+    document.getElementById("f-concelho"),
+    valoresUnicos(catalogo, "concelho"),
+    "Todos os concelhos"
+  );
+
+  preencherLista(
+    document.getElementById("f-localidade"),
+    valoresUnicos(catalogo, "localidade"),
+    "Todas as localidades"
+  );
+
+  preencherLista(
+    document.getElementById("f-tipo"),
+    valoresUnicos(catalogo, "tipo"),
+    "Todos os tipos"
+  );
+
+  preencherLista(
+    document.getElementById("f-tipologia"),
+    valoresUnicos(catalogo, "tipologia"),
+    "Todas as tipologias"
+  );
+
+  document.getElementById("f-ordem").disabled = false;
+
+  document.getElementById("f-distrito").addEventListener("change", () => {
+    document.getElementById("f-concelho").value = "";
+    document.getElementById("f-localidade").value = "";
+    atualizarConcelhos();
+    aplicarFiltros();
+  });
+
+  document.getElementById("f-concelho").addEventListener("change", () => {
+    document.getElementById("f-localidade").value = "";
+    atualizarLocalidades();
+    aplicarFiltros();
+  });
+
+  [
+    "f-localidade",
+    "f-tipo",
+    "f-tipologia",
+    "f-ordem"
+  ].forEach(id => {
+    document.getElementById(id).addEventListener("change", aplicarFiltros);
+  });
+}
+
+function filtrarCatalogo() {
+  const distrito = document.getElementById("f-distrito").value;
+  const concelho = document.getElementById("f-concelho").value;
+  const localidade = document.getElementById("f-localidade").value;
+  const tipo = document.getElementById("f-tipo").value;
+  const tipologia = document.getElementById("f-tipologia").value;
+  const ordem = document.getElementById("f-ordem").value;
+
+  let resultado = catalogo.filter(imovel => {
+    return (
+      (!distrito || normalizar(imovel.distrito) === normalizar(distrito)) &&
+      (!concelho || normalizar(imovel.concelho) === normalizar(concelho)) &&
+      (!localidade || normalizar(imovel.localidade) === normalizar(localidade)) &&
+      (!tipo || normalizar(imovel.tipo) === normalizar(tipo)) &&
+      (!tipologia || normalizar(imovel.tipologia) === normalizar(tipologia))
+    );
+  });
+
+  if (ordem === "menor") {
+    resultado.sort((a, b) => {
+      const pa = valorPreco(a.preco);
+      const pb = valorPreco(b.preco);
+
+      if (pa === null) return 1;
+      if (pb === null) return -1;
+
+      return pa - pb;
+    });
+  }
+
+  if (ordem === "maior") {
+    resultado.sort((a, b) => {
+      const pa = valorPreco(a.preco);
+      const pb = valorPreco(b.preco);
+
+      if (pa === null) return 1;
+      if (pb === null) return -1;
+
+      return pb - pa;
+    });
+  }
+
+  return resultado;
+}
+
+function aplicarFiltros() {
+  paginaAtual = 1;
+  renderizarResultados();
+}
+
+function limparFiltros() {
+  document.getElementById("f-distrito").value = "";
+  document.getElementById("f-concelho").value = "";
+  document.getElementById("f-localidade").value = "";
+  document.getElementById("f-tipo").value = "";
+  document.getElementById("f-tipologia").value = "";
+  document.getElementById("f-ordem").value = "recentes";
+
+  atualizarConcelhos();
+  aplicarFiltros();
+}
+
+function renderizarResultados() {
+  const lista = document.getElementById("lista-imoveis");
+  const estado = document.getElementById("estado-catalogo");
+  const mensagem = document.getElementById("mensagem");
+
+  const resultados = filtrarCatalogo();
+  const total = resultados.length;
+  const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+
+  if (paginaAtual > totalPaginas) {
+    paginaAtual = totalPaginas;
+  }
+
+  const inicio = (paginaAtual - 1) * POR_PAGINA;
+  const pagina = resultados.slice(inicio, inicio + POR_PAGINA);
+
+  lista.replaceChildren();
+
+  pagina.forEach(imovel => {
+    lista.appendChild(criarCartao(imovel));
+  });
+
+  estado.textContent =
+    total + (total === 1 ? " imóvel encontrado" : " imóveis encontrados");
+
+  mensagem.textContent = total === 0
+    ? "Não foram encontrados imóveis com estes critérios."
+    : "";
+
+  document.getElementById("pagina-atual").textContent =
+    "Página " + paginaAtual + " de " + totalPaginas;
+
+  document.getElementById("anterior").disabled = paginaAtual <= 1;
+  document.getElementById("seguinte").disabled = paginaAtual >= totalPaginas;
+}
+
+function mudarPagina(direcao) {
+  const total = filtrarCatalogo().length;
+  const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+
+  paginaAtual = Math.min(
+    totalPaginas,
+    Math.max(1, paginaAtual + direcao)
+  );
+
+  renderizarResultados();
+
+  document.getElementById("catalogo").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+async function carregarCatalogoCompleto() {
+  if (aCarregar || catalogoPronto) return;
 
   aCarregar = true;
 
-  const botao = document.getElementById("ver-mais");
+  const estado = document.getElementById("estado-catalogo");
   const mensagem = document.getElementById("mensagem");
 
-  botao.disabled = true;
-  botao.textContent = "A CARREGAR...";
-  mensagem.textContent = "";
+  estado.textContent = "A carregar catálogo completo...";
+  mensagem.textContent = "Estamos a procurar os imóveis disponíveis na rede Zome. Pode demorar um pouco.";
 
   try {
-    const url = new URL(API_IMOVEIS);
+    let pedidos = 0;
 
-    url.searchParams.set("limite", LIMITE);
-    url.searchParams.set("offset", offset);
+    while (temMais) {
+      pedidos++;
 
-    const resposta = await fetch(url);
+      if (pedidos > 1000) {
+        throw new Error("Limite de segurança de pedidos atingido.");
+      }
 
-    if (!resposta.ok) {
-      throw new Error("Erro ao consultar o catálogo");
+      const url = new URL(API_IMOVEIS);
+
+      url.searchParams.set("limite", LIMITE_API);
+      url.searchParams.set("offset", offset);
+
+      const resposta = await fetch(url);
+
+      if (!resposta.ok) {
+        throw new Error("Erro ao consultar o catálogo Zome.");
+      }
+
+      const dados = await resposta.json();
+
+      if (!Array.isArray(dados.imoveis)) {
+        throw new Error("Resposta inválida do catálogo.");
+      }
+
+      dados.imoveis.forEach(imovel => {
+        if (!imovel.referencia) return;
+
+        const jaExiste = catalogo.some(item =>
+          item.referencia === imovel.referencia
+        );
+
+        if (!jaExiste) {
+          catalogo.push(imovel);
+        }
+      });
+
+      const proximoOffset = Number(dados.proximo_offset);
+
+      if (
+        !Number.isInteger(proximoOffset) ||
+        proximoOffset <= offset
+      ) {
+        if (dados.tem_mais === true) {
+          throw new Error("A paginação do catálogo não avançou.");
+        }
+      } else {
+        offset = proximoOffset;
+      }
+
+      temMais = dados.tem_mais === true;
+
+      estado.textContent =
+        catalogo.length + " imóveis encontrados até agora...";
     }
 
-    const dados = await resposta.json();
+    catalogoPronto = true;
 
-    if (!Array.isArray(dados.imoveis)) {
-      throw new Error("Resposta inválida");
-    }
+    prepararFiltros();
 
-    const lista = document.getElementById("lista-imoveis");
-
-    dados.imoveis.forEach(imovel => {
-      lista.appendChild(criarCartao(imovel));
-    });
-
-    const recebidos = dados.imoveis.length;
-
-    totalCarregados += recebidos;
-    offset = Number.isInteger(dados.proximo_offset)
-  ? dados.proximo_offset
-  : offset + LIMITE;
-
-    atualizarEstado();
-
-    terminou = dados.tem_mais !== true;
-
-    if (terminou) {
-      botao.style.display = "none";
-
-      mensagem.textContent =
-        totalCarregados > 0
-          ? "Chegou ao fim dos imóveis disponíveis."
-          : "Não existem imóveis disponíveis neste momento.";
-    } else {
-      botao.disabled = false;
-      botao.textContent = "VER MAIS IMÓVEIS";
-    }
+    mensagem.textContent = "";
+    renderizarResultados();
 
   } catch (erro) {
     console.error(erro);
 
-    mensagem.textContent =
-      "Não foi possível carregar mais imóveis. Tente novamente.";
+    estado.textContent =
+      catalogo.length + " imóveis carregados. O catálogo não terminou de carregar.";
 
-    botao.disabled = false;
-    botao.textContent = "TENTAR NOVAMENTE";
+    mensagem.textContent =
+      "Ocorreu um erro ao carregar todos os imóveis. Atualiza a página para tentar novamente.";
 
   } finally {
     aCarregar = false;
   }
 }
 
-document.addEventListener("DOMContentLoaded", carregarMais);
+document.addEventListener("DOMContentLoaded", carregarCatalogoCompleto);
 </script>
 </body>
 </html>
