@@ -17,7 +17,7 @@
 * {box-sizing:border-box;margin:0;padding:0}
 body {font-family:Arial,Helvetica,sans-serif;color:var(--dark);background:#fff}
 a {color:inherit;text-decoration:none}
-button,select {font:inherit}
+button,select,input {font:inherit}
 
 header {
   min-height:82px;padding:0 7%;display:flex;align-items:center;
@@ -58,7 +58,8 @@ main {padding:55px 7% 90px}
   letter-spacing:1px;
   color:#555;
 }
-.filters select {
+.filters select,
+.filters input {
   width:100%;
   min-width:0;
   padding:13px;
@@ -66,7 +67,11 @@ main {padding:55px 7% 90px}
   border-radius:4px;
   background:white;
   outline-color:var(--red);
+  font:inherit;
 }
+.filters input::placeholder {color:#999}
+.filters input:disabled {background:#eee;cursor:not-allowed}
+
 .filter-actions {
   display:flex;
   align-items:end;
@@ -180,23 +185,20 @@ footer strong {color:white;font-size:15px}
 
     <div class="filter-field">
       <label for="f-distrito">Distrito</label>
-      <select id="f-distrito" disabled>
-        <option value="">A carregar...</option>
-      </select>
+      <input id="f-distrito" list="lista-distritos" placeholder="Escreva um distrito..." disabled autocomplete="off">
+      <datalist id="lista-distritos"></datalist>
     </div>
 
     <div class="filter-field">
       <label for="f-concelho">Concelho</label>
-      <select id="f-concelho" disabled>
-        <option value="">Todos os concelhos</option>
-      </select>
+      <input id="f-concelho" list="lista-concelhos" placeholder="Escreva um concelho..." disabled autocomplete="off">
+      <datalist id="lista-concelhos"></datalist>
     </div>
 
     <div class="filter-field">
       <label for="f-localidade">Localidade</label>
-      <select id="f-localidade" disabled>
-        <option value="">Todas as localidades</option>
-      </select>
+      <input id="f-localidade" list="lista-localidades" placeholder="Escreva uma localidade..." disabled autocomplete="off">
+      <datalist id="lista-localidades"></datalist>
     </div>
 
     <div class="filter-field">
@@ -459,58 +461,71 @@ function valoresUnicos(imoveis, campo) {
   return [...valores.values()].sort(compararTexto);
 }
 
-function atualizarConcelhos() {
-  const distrito = document.getElementById("f-distrito").value;
+/* PESQUISA INTELIGENTE DE LOCALIZAÇÃO */
 
-  const concelhos = catalogo.filter(imovel =>
-    !distrito || normalizar(imovel.distrito) === normalizar(distrito)
+function preencherSugestoes(id, valores) {
+  const lista = document.getElementById(id);
+  lista.replaceChildren();
+
+  valores.forEach(valor => {
+    const opcao = document.createElement("option");
+    opcao.value = valor;
+    lista.appendChild(opcao);
+  });
+}
+
+function atualizarConcelhos() {
+  const distrito = normalizar(
+    document.getElementById("f-distrito").value
   );
 
-  const select = document.getElementById("f-concelho");
+  const concelhos = catalogo.filter(imovel =>
+    !distrito || normalizar(imovel.distrito).includes(distrito)
+  );
 
-  preencherLista(
-    select,
-    valoresUnicos(concelhos, "concelho"),
-    "Todos os concelhos"
+  preencherSugestoes(
+    "lista-concelhos",
+    valoresUnicos(concelhos, "concelho")
   );
 
   atualizarLocalidades();
 }
 
 function atualizarLocalidades() {
-  const distrito = document.getElementById("f-distrito").value;
-  const concelho = document.getElementById("f-concelho").value;
-
-  const localidades = catalogo.filter(imovel =>
-    (!distrito || normalizar(imovel.distrito) === normalizar(distrito)) &&
-    (!concelho || normalizar(imovel.concelho) === normalizar(concelho))
+  const distrito = normalizar(
+    document.getElementById("f-distrito").value
   );
 
-  preencherLista(
-    document.getElementById("f-localidade"),
-    valoresUnicos(localidades, "localidade"),
-    "Todas as localidades"
+  const concelho = normalizar(
+    document.getElementById("f-concelho").value
+  );
+
+  const localidades = catalogo.filter(imovel =>
+    (!distrito || normalizar(imovel.distrito).includes(distrito)) &&
+    (!concelho || normalizar(imovel.concelho).includes(concelho))
+  );
+
+  preencherSugestoes(
+    "lista-localidades",
+    valoresUnicos(localidades, "localidade")
   );
 }
 
 function prepararFiltros() {
-  preencherLista(
-    document.getElementById("f-distrito"),
-    valoresUnicos(catalogo, "distrito"),
-    "Todos os distritos"
+  preencherSugestoes(
+    "lista-distritos",
+    valoresUnicos(catalogo, "distrito")
   );
 
-  preencherLista(
-    document.getElementById("f-concelho"),
-    valoresUnicos(catalogo, "concelho"),
-    "Todos os concelhos"
-  );
+  atualizarConcelhos();
 
-  preencherLista(
-    document.getElementById("f-localidade"),
-    valoresUnicos(catalogo, "localidade"),
-    "Todas as localidades"
-  );
+  [
+    "f-distrito",
+    "f-concelho",
+    "f-localidade"
+  ].forEach(id => {
+    document.getElementById(id).disabled = false;
+  });
 
   preencherLista(
     document.getElementById("f-tipo"),
@@ -526,21 +541,24 @@ function prepararFiltros() {
 
   document.getElementById("f-ordem").disabled = false;
 
-  document.getElementById("f-distrito").addEventListener("change", () => {
+  document.getElementById("f-distrito").addEventListener("input", () => {
     document.getElementById("f-concelho").value = "";
     document.getElementById("f-localidade").value = "";
+
     atualizarConcelhos();
     aplicarFiltros();
   });
 
-  document.getElementById("f-concelho").addEventListener("change", () => {
+  document.getElementById("f-concelho").addEventListener("input", () => {
     document.getElementById("f-localidade").value = "";
+
     atualizarLocalidades();
     aplicarFiltros();
   });
 
+  document.getElementById("f-localidade").addEventListener("input", aplicarFiltros);
+
   [
-    "f-localidade",
     "f-tipo",
     "f-tipologia",
     "f-ordem"
@@ -548,6 +566,8 @@ function prepararFiltros() {
     document.getElementById(id).addEventListener("change", aplicarFiltros);
   });
 }
+
+/* FILTRAR CATÁLOGO */
 
 function filtrarCatalogo() {
   const distrito = document.getElementById("f-distrito").value;
@@ -559,9 +579,9 @@ function filtrarCatalogo() {
 
   let resultado = catalogo.filter(imovel => {
     return (
-      (!distrito || normalizar(imovel.distrito) === normalizar(distrito)) &&
-      (!concelho || normalizar(imovel.concelho) === normalizar(concelho)) &&
-      (!localidade || normalizar(imovel.localidade) === normalizar(localidade)) &&
+      (!distrito || normalizar(imovel.distrito).includes(normalizar(distrito))) &&
+      (!concelho || normalizar(imovel.concelho).includes(normalizar(concelho))) &&
+      (!localidade || normalizar(imovel.localidade).includes(normalizar(localidade))) &&
       (!tipo || normalizar(imovel.tipo) === normalizar(tipo)) &&
       (!tipologia || normalizar(imovel.tipologia) === normalizar(tipologia))
     );
@@ -663,6 +683,8 @@ function mudarPagina(direcao) {
     block: "start"
   });
 }
+
+/* CARREGAR CATÁLOGO COMPLETO */
 
 async function carregarCatalogoCompleto() {
   if (aCarregar || catalogoPronto) return;
